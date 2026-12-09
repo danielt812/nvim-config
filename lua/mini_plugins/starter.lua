@@ -23,6 +23,7 @@ starter.setup({
     { name = "Help",     action  = "Pick help",            section = "Actions" },
     { name = "Mason",    action  = "Mason",                section = "Actions" },
     { name = "Visited",  action  = "Pick visit_paths",     section = "Actions" },
+    { name = "Scratch",  action  = "Scratch",              section = "Actions" },
     { name = "Quit",     action  = "qa!",                  section = "Actions" },
     --stylua: ignore end
     starter.sections.recent_files(5, true, false),

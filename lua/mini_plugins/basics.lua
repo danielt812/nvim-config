@@ -62,3 +62,5 @@ end
 vim.keymap.set("n", "<leader>bs", scratch_buffer, { desc = "Scratch" })
 vim.keymap.set("n", "<leader>br", rename_buffer,  { desc = "Rename" })
 -- stylua: ignore end
+
+vim.api.nvim_create_user_command("Scratch", scratch_buffer, { desc = "Scratch buffer" })
