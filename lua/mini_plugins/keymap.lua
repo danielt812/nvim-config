@@ -33,4 +33,12 @@ map_multistep({ "i", "c" }, "<c-cr>", { "pmenu_accept" })
 map_multistep("i", "<cr>", { "pmenu_accept", "nvimautopairs_cr", "minipairs_cr" })
 map_multistep("i", "<bs>", { "nvimautopairs_bs", "minipairs_bs" })
 
-map_combo("n", "<esc>", "<cmd>nohlsearch<cr>", { desc = "Clear highlight" })
+-- Clear multicursors (cursors are per-buffer) then search highlight
+-- Mode is checked before the key is processed, so <esc> leaving Insert/Visual keeps cursors
+local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+local function clear_esc()
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+  return "<cmd>nohlsearch<cr>" -- Returned as keys: :nohlsearch has no effect inside a function
+end
+
+map_combo("n", "<esc>", clear_esc, { desc = "Clear multicursors and highlight" })

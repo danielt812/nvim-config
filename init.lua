@@ -37,7 +37,7 @@ local function conf(config)
 end
 
 now(function()
-  local built_ins = { "netrwPlugin", "netrw", "netrwSettings", "netrwFileHandlers", "tutor" }
+  local built_ins = { "netrwPlugin", "netrw", "netrwSettings", "netrwFileHandlers", "tutor", "nvim_dir_plugin" }
   for _, plugin in ipairs(built_ins) do
     vim.g["loaded_" .. plugin] = 1
   end
@@ -51,9 +51,10 @@ now(function()
   end
 
   conf("options")
-  conf("keymaps")
 
+  conf("keymaps")
   -- Manpager - load minimal config and bail
+
   if vim.g.manpager then
     vim.g.colors_variant = "soft"
     vim.cmd("colorscheme everforest")
@@ -65,6 +66,7 @@ now(function()
   conf("lsp")
   conf("diagnostics")
   conf("marks")
+  conf("multicursor")
   conf("quickfix")
   conf("terminal")
   conf("tmux")
@@ -89,6 +91,7 @@ end)
 now(function()
   mplug("basics")
   mplug("completion")
+  mplug("files")
   mplug("notify")
   mplug("sessions")
   mplug("snippets")
@@ -108,7 +111,6 @@ later(function()
   mplug("cursorword")
   mplug("diff")
   mplug("extra")
-  mplug("files")
   mplug("git")
   mplug("hipatterns")
   mplug("icons")
@@ -177,13 +179,6 @@ end)
 later(function()
   vim.pack.add({ "https://github.com/stevearc/quicker.nvim" })
   plug("quicker")
-end)
-
--- Editor ----------------------------------------------------------------------
-later(function()
-  -- Multicursor
-  vim.pack.add({ "https://github.com/jake-stewart/multicursor.nvim" })
-  plug("multicursor")
 end)
 
 -- Work ------------------------------------------------------------------------
