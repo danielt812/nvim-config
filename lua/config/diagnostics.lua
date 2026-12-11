@@ -448,7 +448,7 @@ do
     local source_tag = ""
     if diag.is_related then
       if diag.related_location and diag.related_location.uri then
-        local fname = vim.fn.fnamemodify(vim.uri_to_fname(diag.related_location.uri), ":t")
+        local fname = vim.fn.fnamemodify(vim.uri.to_fname(diag.related_location.uri), ":t")
         if diag.related_location.range and diag.related_location.range.start then
           source_tag = string.format(" [%s:%d]", fname, diag.related_location.range.start.line + 1)
         else
@@ -765,7 +765,7 @@ do
 
     vim.api.nvim_create_autocmd("DiagnosticChanged", {
       group = group,
-      buffer = buf,
+      buf = buf,
       callback = function(args)
         if vim.api.nvim_buf_is_valid(args.buf) then
           cache_update(args.buf, vim.diagnostic.get(args.buf))
@@ -776,7 +776,7 @@ do
 
     vim.api.nvim_create_autocmd("CursorMoved", {
       group = group,
-      buffer = buf,
+      buf = buf,
       callback = function(args)
         if not vim.api.nvim_buf_is_valid(args.buf) then
           detach(args.buf)
@@ -793,7 +793,7 @@ do
 
     vim.api.nvim_create_autocmd("ModeChanged", {
       group = group,
-      buffer = buf,
+      buf = buf,
       callback = function(args)
         if not vim.api.nvim_buf_is_valid(args.buf) then
           detach(args.buf)
@@ -810,7 +810,7 @@ do
 
     vim.api.nvim_create_autocmd({ "BufDelete", "BufUnload", "BufWipeout" }, {
       group = group,
-      buffer = buf,
+      buf = buf,
       callback = function(args) detach(args.buf) end,
     })
 

@@ -132,7 +132,7 @@ local function set_virtual_text(frame)
   if not frame or not frame.scopes or not frame.source or not frame.source.path then return end
 
   local buf = vim.fn.bufnr(frame.source.path, false)
-  if buf == -1 then buf = vim.uri_to_bufnr(vim.uri_from_fname(frame.source.path)) end
+  if buf == -1 then buf = vim.uri.to_buf(vim.uri.from_fname(frame.source.path)) end
 
   local ft = vim.bo[buf].ft
   if ft == "" then ft = vim.filetype.match({ buf = buf }) or "" end
@@ -213,7 +213,7 @@ local function set_virtual_text(frame)
     and cache.stopped_frame.source
     and cache.stopped_frame.source.path
   then
-    local sbuf = vim.uri_to_bufnr(vim.uri_from_fname(cache.stopped_frame.source.path))
+    local sbuf = vim.uri.to_buf(vim.uri.from_fname(cache.stopped_frame.source.path))
     pcall(vim.api.nvim_buf_set_extmark, sbuf, cache.vt_ns, cache.stopped_frame.line - 1, 0, {
       hl_mode = "combine",
       virt_text = { { cache.stopped_frame.error_msg or "", "NvimDapVirtualTextError" } },
@@ -277,11 +277,11 @@ local function filetype_cb(args)
   -- stylua: ignore start
   local function next_section() dap_view.navigate({ count = 1,  wrap = true }) end
   local function prev_section() dap_view.navigate({ count = -1, wrap = true }) end
-  vim.keymap.set("n", "<S-l>", next_section, { buffer = args.buf, desc = "Next section" })
-  vim.keymap.set("n", "<S-h>", prev_section, { buffer = args.buf, desc = "Previous section" })
+  vim.keymap.set("n", "<S-l>", next_section, { buf = args.buf, desc = "Next section" })
+  vim.keymap.set("n", "<S-h>", prev_section, { buf = args.buf, desc = "Previous section" })
 
   local function close() dap_view.close() end
-  vim.keymap.set("n", "q", close, { buffer = args.buf, desc = "Close dap-view" })
+  vim.keymap.set("n", "q", close, { buf = args.buf, desc = "Close dap-view" })
   -- stylua: ignore end
 end
 

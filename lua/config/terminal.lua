@@ -20,10 +20,10 @@ end
 local function open_split(term)
   if term.layout == "horizontal" then
     vim.cmd("botright split")
-    vim.api.nvim_win_set_height(0, term.height or math.ceil(vim.o.lines * 0.2))
+    vim.api.nvim_win_resize(0, -1, term.height or math.ceil(vim.o.lines * 0.2))
   elseif term.layout == "vertical" then
     vim.cmd("rightbelow vsplit")
-    vim.api.nvim_win_set_width(0, term.width or math.ceil(vim.o.columns * 0.5))
+    vim.api.nvim_win_resize(0, term.width or math.ceil(vim.o.columns * 0.5), -1)
   end
 end
 
@@ -458,7 +458,7 @@ local function watch_file()
 
   -- Toggle off if already watching
   if vim.b[src_buf].watching then
-    vim.api.nvim_clear_autocmds({ group = watch_augroup, buffer = src_buf })
+    vim.api.nvim_clear_autocmds({ group = watch_augroup, buf = src_buf })
     vim.b[src_buf].watching = false
     vim.notify("Stopped watching: " .. vim.fn.expand("%:t"))
     return
@@ -487,7 +487,7 @@ local function watch_file()
   -- Re-run on save
   vim.api.nvim_create_autocmd("BufWritePost", {
     group = watch_augroup,
-    buffer = src_buf,
+    buf = src_buf,
     desc = "Re-run file on save",
     callback = function()
       if not vim.b[src_buf].watching then return true end

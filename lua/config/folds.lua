@@ -10,7 +10,7 @@ local function hl_line(parts, buf, row, line, skip_ws)
   for _, char in ipairs(vim.fn.split(line, "\\zs")) do
     local len = #char
     if byte_col >= ws then
-      local captures = vim.treesitter.get_captures_at_pos(buf, row, byte_col)
+      local captures = vim.treesitter.get_captures(buf, { row, byte_col })
       if #captures > 0 then
         local last = captures[#captures]
         table.insert(parts, { char, "@" .. last.capture .. "." .. last.lang })

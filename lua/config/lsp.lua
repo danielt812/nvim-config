@@ -19,7 +19,7 @@ local function on_attach(_, buf)
   local function map(mode, lhs, rhs, opts)
     opts = opts or {}
     opts.silent = opts.silent ~= false
-    opts.buffer = buf
+    opts.buf = buf
     vim.keymap.set(mode, lhs, rhs, opts)
   end
 
@@ -74,7 +74,7 @@ end
 local orig_definition_handler = vim.lsp.handlers["textDocument/definition"]
 vim.lsp.handlers["textDocument/definition"] = function(err, result, ctx, config)
   if result and #result > 1 then
-    local uri = vim.uri_from_bufnr(ctx.bufnr)
+    local uri = vim.uri.from_buf(ctx.bufnr)
     local same_file = vim.tbl_filter(function(r) return (r.uri or r.targetUri) == uri end, result)
     if #same_file > 0 then result = same_file end
   end

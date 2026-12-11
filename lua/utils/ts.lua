@@ -7,7 +7,7 @@ local M = {}
 M.if_capture = function(capture, value)
   capture = type(capture) == "table" and capture or { capture }
   return function(buf_id, _, data)
-    local captures = vim.treesitter.get_captures_at_pos(buf_id, data.line - 1, data.from_col - 1)
+    local captures = vim.treesitter.get_captures(buf_id, { data.line - 1, data.from_col - 1 })
 
     for _, c in ipairs(captures) do
       if vim.tbl_contains(capture, c.capture) then return value end
@@ -24,7 +24,7 @@ end
 M.if_not_capture = function(capture, value)
   capture = type(capture) == "table" and capture or { capture }
   return function(buf_id, _, data)
-    local captures = vim.treesitter.get_captures_at_pos(buf_id, data.line - 1, data.from_col - 1)
+    local captures = vim.treesitter.get_captures(buf_id, { data.line - 1, data.from_col - 1 })
 
     for _, c in ipairs(captures) do
       if vim.tbl_contains(capture, c.capture) then return nil end

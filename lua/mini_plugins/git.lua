@@ -160,7 +160,7 @@ do
 
       vim.api.nvim_create_autocmd("TextChanged", {
         group = group,
-        buffer = buf,
+        buf = buf,
         callback = function() highlight_conflicts(buf) end,
       })
 
@@ -191,7 +191,7 @@ do
 
       local function get_conflict_lines(from, to) return vim.api.nvim_buf_get_lines(0, from - 1, to - 1, true) end
 
-      local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc }) end
+      local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buf = buf, desc = desc }) end
       local function base_or(base, fallback) return type(base) == "table" and base[1] or fallback end
 
       -- stylua: ignore start
@@ -245,11 +245,11 @@ do
       map("[X", first_conflict,  "First conflict")
     elseif vim.b[buf].minigit_conflicts then
       vim.diagnostic.enable(true, { bufnr = buf })
-      vim.api.nvim_clear_autocmds({ group = group, buffer = buf })
+      vim.api.nvim_clear_autocmds({ group = group, buf = buf })
       vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
       vim.b[buf].minigit_conflicts = nil
       for _, lhs in ipairs({ "co", "ct", "cb", "cn", "cd", "]x", "[x", "]X", "[X" }) do
-        pcall(vim.keymap.del, "n", lhs, { buffer = buf })
+        pcall(vim.keymap.del, "n", lhs, { buf = buf })
       end
     end
     -- stylua: ignore end
@@ -401,7 +401,7 @@ do
 
     local function extmark(line, col, opts) vim.api.nvim_buf_set_extmark(buf, ns, line, col, opts) end
 
-    local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc }) end
+    local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buf = buf, desc = desc }) end
 
     local function set_win_opts(winids, opts)
       local saved = {}
@@ -498,9 +498,10 @@ do
     end
 
     vim.fn.winrestview({ topline = vim.fn.line("w0", win_src) })
-    vim.api.nvim_win_set_width(
+    vim.api.nvim_win_resize(
       win_blame,
-      max_width + math.max(vim.wo[win_blame].numberwidth, #tostring(#formatted) + 1) + 2
+      max_width + math.max(vim.wo[win_blame].numberwidth, #tostring(#formatted) + 1) + 2,
+      -1
     )
 
     local function get_entry() return blame_data[vim.api.nvim_win_get_cursor(win_blame)[1]] end
@@ -534,7 +535,7 @@ do
     map("q", close, "Close blame")
     map("<esc>", close, "Close blame")
 
-    vim.api.nvim_create_autocmd({ "WinLeave", "BufWipeout" }, { buffer = buf, once = true, callback = close })
+    vim.api.nvim_create_autocmd({ "WinLeave", "BufWipeout" }, { buf = buf, once = true, callback = close })
   end
 
   vim.api.nvim_create_autocmd("User", { pattern = "MiniGitCommandSplit", group = group, callback = blame_cb })

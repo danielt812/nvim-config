@@ -84,7 +84,7 @@ vim.api.nvim_create_autocmd("User", {
   group = group,
   callback = function(args)
     local buf = args.data.buf_id
-    local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buffer = buf, desc = desc }) end
+    local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buf = buf, desc = desc }) end
     -- stylua: ignore start
     map("g.", toggle_dotfiles, "Toggle dotfiles")
     map("g~", set_cwd,         "Set cwd")
