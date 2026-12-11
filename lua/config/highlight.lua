@@ -1,9 +1,7 @@
 vim.hl.priorities.treesitter = 100 -- Treesitter highlight priority
 vim.hl.priorities.semantic_tokens = 125 -- Semantic tokens override treesitter
 
-local function set_terminal_hl()
-  vim.api.nvim_set_hl(0, "Terminal", { fg = "#ffffff", bg = "#161616" })
-end
+local function set_terminal_hl() vim.api.nvim_set_hl(0, "Terminal", { fg = "#ffffff", bg = "#161616" }) end
 
 set_terminal_hl()
 
@@ -180,68 +178,48 @@ local function wrap_keymap(mode, lhs, cmd)
   end, { noremap = true })
 end
 
+-- Yank ---------------------------------------------------------------------------
+
+--- Ranges covered by the '[ and '] marks, shaped by the register type
+--- @param buf integer: Buffer the marks belong to.
+--- @param regtype string: Register type from v:event ("v", "V" or "<C-v>{width}").
+--- @return table[]
+local function mark_ranges(buf, regtype)
+  local first = vim.api.nvim_buf_get_mark(buf, "[")
+  local last = vim.api.nvim_buf_get_mark(buf, "]")
+
+  -- Blockwise: one range per line, limited to the block's columns
+  if regtype:sub(1, 1) == "\22" then
+    local ranges = {}
+    for row = first[1] - 1, last[1] - 1 do
+      table.insert(ranges, { start_row = row, start_col = first[2], end_row = row, end_col = last[2] + 1 })
+    end
+    return ranges
+  end
+
+  local end_col = last[2] + 1
+  -- Linewise: highlight to the end of the last line
+  if regtype == "V" then end_col = #(vim.api.nvim_buf_get_lines(buf, last[1] - 1, last[1], false)[1] or "") end
+  return { { start_row = first[1] - 1, start_col = first[2], end_row = last[1] - 1, end_col = end_col } }
+end
+
+--- Animate the text just yanked (TextYankPost); deletes and changes are skipped
+--- @param buf integer: Buffer the text was yanked from.
+local function on_yank(buf)
+  local event = vim.v.event
+  if event.operator == "d" or event.operator == "c" then return end
+  local ranges = mark_ranges(buf, event.regtype or "")
+  vim.schedule(function() animate(buf, "OnYank", "Normal", ranges) end)
+end
+
 -- Paste --------------------------------------------------------------------------
 
-local paste_attached = {}
-
-local function on_paste()
+--- Animate the text just put (TextPutPost)
+--- @param buf integer: Buffer the text was put in.
+local function on_put(buf)
   if vim.fn.reg_executing() ~= "" then return end
-  local buf = vim.api.nvim_get_current_buf()
-  if paste_attached[buf] then return end
-
-  local function merge_ranges(ranges)
-    if #ranges == 0 then return {} end
-    table.sort(
-      ranges,
-      function(left, right)
-        return left.start_row < right.start_row
-          or (left.start_row == right.start_row and left.start_col < right.start_col)
-      end
-    )
-    local merged = { ranges[1] }
-    for idx = 2, #ranges do
-      local prev, cur = merged[#merged], ranges[idx]
-      if cur.start_row <= prev.end_row and cur.start_col <= prev.end_col then
-        prev.end_row = math.max(prev.end_row, cur.end_row)
-        prev.end_col = math.max(prev.end_col, cur.end_col)
-      else
-        table.insert(merged, cur)
-      end
-    end
-    return merged
-  end
-
-  local ranges = {}
-  local done = false
-  local debounce_timer = nil
-
-  local function finish()
-    done = true
-    paste_attached[buf] = nil
-    if #ranges > 0 then animate(buf, "OnPaste", "Normal", merge_ranges(ranges)) end
-  end
-
-  paste_attached[buf] = true
-  vim.api.nvim_buf_attach(buf, false, {
-    on_bytes = function(_, _, _, start_row, start_col, _, _, _, _, new_rows, new_cols, _)
-      if done then return true end
-      if vim.fn.reg_executing() ~= "" then
-        done = true
-        paste_attached[buf] = nil
-        if debounce_timer then vim.fn.timer_stop(debounce_timer) end
-        return true
-      end
-      local end_row = start_row + new_rows
-      local end_col = start_col + new_cols
-      if end_row >= vim.api.nvim_buf_line_count(buf) then
-        local last = vim.api.nvim_buf_get_lines(buf, -2, -1, false)[1]
-        if last then end_col = #last end
-      end
-      table.insert(ranges, { start_row = start_row, start_col = start_col, end_row = end_row, end_col = end_col })
-      if debounce_timer then vim.fn.timer_stop(debounce_timer) end
-      debounce_timer = vim.fn.timer_start(50, finish)
-    end,
-  })
+  local ranges = mark_ranges(buf, vim.v.event.regtype or "")
+  vim.schedule(function() animate(buf, "OnPaste", "Normal", ranges) end)
 end
 
 -- Undo / Redo --------------------------------------------------------------------
@@ -350,8 +328,6 @@ end
 
 -- stylua: ignore end
 
-wrap_keymap("n", "p", on_paste)
-wrap_keymap("n", "P", on_paste)
 wrap_keymap("n", "u", on_undo)
 wrap_keymap("n", "U", on_redo)
 
@@ -360,12 +336,14 @@ wrap_keymap("n", "U", on_redo)
 -- #############################################################################
 
 local function gen_hl_groups()
+  -- stylua: ignore start
   local map = {
-    OnYank = "BgYellow",
+    OnYank  = "BgYellow",
     OnPaste = "BgGreen",
-    OnUndo = "BgRed",
-    OnRedo = "BgBlue",
+    OnUndo  = "BgRed",
+    OnRedo  = "BgBlue",
   }
+  -- stylua: ignore end
 
   for target_hl, source_hl in pairs(map) do
     local hl = vim.api.nvim_get_hl(0, { name = source_hl, link = false })
@@ -393,14 +371,12 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = group,
-  callback = function()
-    if vim.v.event.operator == "d" or vim.v.event.operator == "c" then return end
-    local yank_range = {
-      start_row = vim.fn.line("'[") - 1,
-      start_col = vim.fn.col("'[") - 1,
-      end_row = vim.fn.line("']") - 1,
-      end_col = vim.fn.col("']"),
-    }
-    vim.schedule(function() animate(vim.api.nvim_get_current_buf(), "OnYank", "Normal", { yank_range }) end)
-  end,
+  desc = "Highlight yanked text",
+  callback = function(args) on_yank(args.buf) end,
+})
+
+vim.api.nvim_create_autocmd("TextPutPost", {
+  group = group,
+  desc = "Highlight put text",
+  callback = function(args) on_put(args.buf) end,
 })

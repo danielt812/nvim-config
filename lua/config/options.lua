@@ -34,6 +34,7 @@ vim.opt.number = true -- Show absolute line numbers
 vim.opt.relativenumber = true -- Show relative line numbers
 vim.opt.ruler = false -- Don't show cursor position in command line
 vim.opt.scrolloff = 10 -- Keep context lines above/below cursor
+vim.opt.scrolloffpad = 1 -- Keep cursor centered at end of file
 vim.opt.showmode = false -- Don't show mode in command line
 vim.opt.signcolumn = "yes" -- Always show sign column
 vim.opt.winborder = "rounded" -- Use rounded floating window borders
@@ -49,8 +50,7 @@ vim.opt.foldenable = true -- Enable folding
 vim.opt.foldlevel = 99 -- Open folds up to this level
 vim.opt.foldlevelstart = 99 -- Start with folds open
 vim.opt.foldmethod = "expr" -- Use expression for folding
-vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()" -- Treesitter-based fold expression
-vim.opt.foldtext = "v:lua.foldtext()" -- Custom fold text function
+vim.opt.foldexpr = vim.treesitter.foldexpr -- Treesitter-based fold expression
 
 -- INFO: Spell
 vim.opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add" -- Custom spell file path
@@ -60,5 +60,6 @@ vim.opt.clipboard = "unnamedplus" -- Sync with system clipboard
 vim.opt.updatetime = 1000 -- CursorHold and swap write interval (ms)
 vim.opt.shortmess:append("S") -- Don't show search count
 vim.opt.shortmess:append("c") -- Don't show ins-completion messages (e.g. "Pattern not found")
+vim.opt.shortmess:append("u") -- Don't show undo/redo messages (e.g. "1 line less; before #12")
 
 vim.opt.guicursor = "n-sm:block-CursorNormal,v:block-CursorVisual,c:block-CursorCommand,i-ci-ve:ver25-CursorInsert,r-cr-o:hor20-CursorReplace,t:ver25-TermCursor" -- Cursor shape and color per mode

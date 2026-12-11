@@ -23,6 +23,9 @@ pick.setup({
   },
 })
 
+-- Use mini.pick for vim.ui.select (0.13 routes z=, :tselect, :browse oldfiles and :recover through it)
+vim.ui.select = pick.ui_select
+
 -- #############################################################################
 -- #                                  Keymaps                                  #
 -- #############################################################################

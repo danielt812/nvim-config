@@ -22,7 +22,7 @@ local function hl_line(parts, buf, row, line, skip_ws)
   end
 end
 
-function _G.foldtext()
+local function foldtext()
   local buf = vim.api.nvim_get_current_buf()
   local start_line = vim.fn.getbufline(buf, vim.v.foldstart)[1]
   local end_line = vim.fn.getbufline(buf, vim.v.foldend)[1]
@@ -47,6 +47,8 @@ function _G.foldtext()
 
   return parts
 end
+
+vim.opt.foldtext = foldtext -- Custom fold text function
 
 vim.keymap.set("n", "zt", function()
   if vim.w.folds_closed then
