@@ -71,7 +71,6 @@ now(function()
   conf("terminal")
   conf("tmux")
   conf("folds")
-  conf("pack")
   conf("highlight")
 
   vim.g.colors_variant = "soft" -- soft | medium | hard
