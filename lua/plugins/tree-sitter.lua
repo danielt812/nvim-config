@@ -68,3 +68,23 @@ vim.api.nvim_create_autocmd("FileType", {
   desc = "Auto start treesitter",
   callback = start_treesitter,
 })
+
+-- Node Selection --------------------------------------------------------------
+
+-- Built-in an/in (grow to parent, shrink to child) are taken by mini.ai's "next textobject",
+-- so expose them on +/- in Visual. Falls back to LSP selection ranges without a parser
+--- @param target "parent"|"child": Node to select relative to the current selection.
+local function select_node(target)
+  return function()
+    if vim.treesitter.get_parser(nil, nil, { error = false }) then
+      vim.treesitter.select(target, vim.v.count1)
+    else
+      vim.lsp.buf.selection_range(target == "parent" and vim.v.count1 or -vim.v.count1)
+    end
+  end
+end
+
+-- stylua: ignore start
+vim.keymap.set("x", "+", select_node("parent"), { desc = "Grow selection to parent node" })
+vim.keymap.set("x", "-", select_node("child"),  { desc = "Shrink selection to child node" })
+-- stylua: ignore end
